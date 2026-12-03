@@ -112,6 +112,7 @@ class SafeguardService : Service(), MqttManager.Listener {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                Prefs.serviceEnabled = false
                 stopEverything()
                 stopSelf()
                 return START_NOT_STICKY
@@ -136,7 +137,13 @@ class SafeguardService : Service(), MqttManager.Listener {
     // ---------- 启动与停止 ----------
 
     private fun startEverything() {
-        if (isRunning) return
+        if (isRunning) {
+            // 服务已在运行：配对 / 解绑后会再次收到 START，这里只需让连接跟上最新状态
+            applyPairing()
+            publishNow()
+            updateForegroundNotif()
+            return
+        }
         isRunning = true
         startForegroundCompat()
 
@@ -150,6 +157,7 @@ class SafeguardService : Service(), MqttManager.Listener {
         if (hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) ||
             hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
         ) {
+            seedLastKnownLocation()
             try {
                 locationManager.requestLocationUpdates(
                     LocationManager.GPS_PROVIDER, 10_000L, 0f, locationListener, Looper.getMainLooper()
@@ -194,12 +202,35 @@ class SafeguardService : Service(), MqttManager.Listener {
         lastBattery = DeviceInfo.batteryLevel(this)
         lastCharging = DeviceInfo.isCharging(this)
 
-        if (Prefs.isPaired) {
-            mqtt.connect(Prefs.pairCode, Prefs.deviceId)
-        }
+        applyPairing()
         publishNow()
         handler.post(heartbeat)
         updateForegroundNotif()
+    }
+
+    /** 让 MQTT 连接与当前配对状态保持一致 */
+    private fun applyPairing() {
+        if (Prefs.isPaired) {
+            mqtt.connect(Prefs.pairCode, Prefs.deviceId)
+        } else {
+            mqtt.disconnect()
+            StatusHub.connected = false
+            StatusHub.broker = ""
+        }
+    }
+
+    private fun seedLastKnownLocation() {
+        try {
+            val last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                ?: locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            if (last != null) {
+                lastLat = last.latitude
+                lastLng = last.longitude
+                lastAccuracy = last.accuracy
+                hasLocation = true
+            }
+        } catch (_: Exception) {
+        }
     }
 
     private fun stopEverything() {
@@ -252,18 +283,21 @@ class SafeguardService : Service(), MqttManager.Listener {
         )
         val text = when {
             !Prefs.isPaired -> getString(R.string.service_state_unpaired)
-            StatusHub.connected -> getString(
-                R.string.service_state,
-                Prefs.deviceName
-            )
+            StatusHub.connected -> getString(R.string.service_state_running, Prefs.deviceName)
             else -> getString(R.string.service_state_connecting)
         }
+        val stopPi = PendingIntent.getService(
+            this, 1,
+            Intent(this, SafeguardService::class.java).setAction(ACTION_STOP),
+            PendingIntent.FLAG_IMMUTABLE
+        )
         return NotificationCompat.Builder(this, App.CH_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_guard)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setOngoing(true)
             .setContentIntent(pi)
+            .addAction(R.drawable.ic_stat_guard, getString(R.string.action_stop_service), stopPi)
             .build()
     }
 
@@ -511,19 +545,31 @@ class SafeguardService : Service(), MqttManager.Listener {
     private fun contactName(number: String?): String? {
         if (number.isNullOrBlank()) return null
         if (!hasPermission(Manifest.permission.READ_CONTACTS)) return null
+        val normalized = ScamChecker.normalize(number)
+        val digits = normalized.filter { it.isDigit() }
+        // 通讯录里同一号码可能存成 +86 138…、138… 或带分隔符。
+        // 先用完整号码匹配，再用后 11 位兜底，避免把家人误判成陌生号。
+        val candidates = linkedSetOf<String>()
+        if (normalized.isNotBlank()) candidates.add(normalized)
+        if (digits.length >= 11) candidates.add(digits.takeLast(11))
+        for (c in candidates) {
+            lookupContact(c)?.let { return it }
+        }
+        return null
+    }
+
+    private fun lookupContact(keyword: String): String? {
         return try {
             val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
             val cursor = contentResolver.query(
                 uri,
                 arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME),
                 "${ContactsContract.CommonDataKinds.Phone.NUMBER} LIKE ?",
-                arrayOf("%${ScamChecker.normalize(number)}%"),
+                arrayOf("%$keyword%"),
                 null
             ) ?: return null
             cursor.use {
-                if (it.moveToFirst()) {
-                    it.getString(0)
-                } else null
+                if (it.moveToFirst()) it.getString(0) else null
             }
         } catch (e: Exception) {
             null
