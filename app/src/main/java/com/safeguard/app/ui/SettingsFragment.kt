@@ -1,8 +1,6 @@
 package com.safeguard.app.ui
 
-import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,12 +17,14 @@ import com.safeguard.app.StatusHub
 import com.safeguard.app.databinding.FragmentSettingsBinding
 import com.safeguard.app.util.FontScaler
 import com.safeguard.app.util.Prefs
-import java.util.Locale
 
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
+
+    /** loadValues() 回填控件时抑制监听器，避免误触发服务启停或 recreate 循环 */
+    private var syncing = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -39,13 +39,23 @@ class SettingsFragment : Fragment() {
 
         binding.btnSaveName.setOnClickListener {
             val name = binding.editDeviceName.text?.toString()?.trim()
-            if (!name.isNullOrBlank()) {
-                Prefs.deviceName = name
-                Toast.makeText(requireContext(), R.string.toast_saved, Toast.LENGTH_SHORT).show()
+            if (name.isNullOrBlank()) {
+                Toast.makeText(requireContext(), R.string.toast_name_empty, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+            Prefs.deviceName = name
+            binding.textDeviceNameCurrent.text =
+                getString(R.string.set_device_name_current, name)
+            StatusHub.notifyChanged()
+            // 服务在运行时让它立即用新名字重新发布一次
+            if (Prefs.serviceEnabled && Prefs.isPaired) {
+                SafeguardService.start(requireContext())
+            }
+            Toast.makeText(requireContext(), R.string.toast_saved, Toast.LENGTH_SHORT).show()
         }
 
         binding.switchService.setOnCheckedChangeListener { _, checked ->
+            if (syncing) return@setOnCheckedChangeListener
             Prefs.serviceEnabled = checked
             if (checked) SafeguardService.start(requireContext())
             else SafeguardService.stop(requireContext())
@@ -64,6 +74,7 @@ class SettingsFragment : Fragment() {
         })
 
         binding.switchSafeZone.setOnCheckedChangeListener { _, checked ->
+            if (syncing) return@setOnCheckedChangeListener
             Prefs.safeZoneEnabled = checked
             updateSafeZoneState()
         }
@@ -82,9 +93,10 @@ class SettingsFragment : Fragment() {
 
         binding.seekRadius.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val r = 200 + progress * 100
+                val r = radiusFromProgress(progress)
                 Prefs.safeZoneRadius = r
                 binding.textRadiusValue.text = getString(R.string.set_safe_zone_radius_value, r)
+                if (fromUser) updateSafeZoneState()
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -101,6 +113,7 @@ class SettingsFragment : Fragment() {
         }
 
         binding.switchLargeFont.setOnCheckedChangeListener { _, checked ->
+            if (syncing) return@setOnCheckedChangeListener
             Prefs.largeFont = checked
             activity?.recreate()
         }
@@ -119,7 +132,10 @@ class SettingsFragment : Fragment() {
     }
 
     private fun loadValues() {
+        syncing = true
         binding.editDeviceName.setText(Prefs.deviceName)
+        binding.textDeviceNameCurrent.text =
+            getString(R.string.set_device_name_current, Prefs.deviceName)
         binding.switchService.isChecked = Prefs.serviceEnabled
         binding.seekBattery.progress = Prefs.lowBatteryThreshold.coerceIn(10, 50)
         binding.textBatteryValue.text = getString(
@@ -127,21 +143,25 @@ class SettingsFragment : Fragment() {
         )
         binding.switchSafeZone.isChecked = Prefs.safeZoneEnabled
         val r = Prefs.safeZoneRadius.coerceIn(200, 5000)
-        binding.seekRadius.progress = (r - 200) / 100
+        binding.seekRadius.progress = progressFromRadius(r)
         binding.textRadiusValue.text = getString(R.string.set_safe_zone_radius_value, r)
         binding.switchLargeFont.isChecked = Prefs.largeFont
+        syncing = false
         updateSafeZoneState()
         renderBlacklist()
     }
+
+    private fun radiusFromProgress(progress: Int): Int = 200 + progress.coerceIn(0, 48) * 100
+
+    private fun progressFromRadius(radius: Int): Int = ((radius - 200) / 100).coerceIn(0, 48)
 
     private fun updateSafeZoneState() {
         binding.textSafeZoneState.text = when {
             !Prefs.safeZoneEnabled -> getString(R.string.set_safe_zone_off)
             Prefs.safeZoneLat == 0.0 && Prefs.safeZoneLng == 0.0 ->
                 getString(R.string.set_safe_zone_none)
-            else -> String.format(
-                Locale.CHINA,
-                "安全中心：%.4f, %.4f · 半径 %d 米",
+            else -> getString(
+                R.string.set_safe_zone_center,
                 Prefs.safeZoneLat,
                 Prefs.safeZoneLng,
                 Prefs.safeZoneRadius
@@ -156,36 +176,21 @@ class SettingsFragment : Fragment() {
             val tv = TextView(requireContext()).apply {
                 text = getString(R.string.set_blacklist_empty)
                 textSize = 14f
-                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_tertiary))
                 setPadding(4, 8, 4, 8)
             }
             binding.containerBlacklist.addView(tv)
             return
         }
         for (n in items) {
-            val row = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val tv = TextView(requireContext()).apply {
-                text = n
-                textSize = 16f
-                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
-                layoutParams = LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
-                )
-            }
-            val btn = MaterialButton(requireContext()).apply {
-                text = getString(R.string.btn_remove)
-                textSize = 14f
-                isAllCaps = false
-            }
-            btn.setOnClickListener {
+            val row = layoutInflater.inflate(
+                R.layout.item_blacklist, binding.containerBlacklist, false
+            ) as LinearLayout
+            row.findViewById<TextView>(R.id.textBlacklistNumber).text = n
+            row.findViewById<MaterialButton>(R.id.btnRemoveBlacklist).setOnClickListener {
                 Prefs.removeBlacklist(n)
                 renderBlacklist()
             }
-            row.addView(tv)
-            row.addView(btn)
             binding.containerBlacklist.addView(row)
         }
     }
