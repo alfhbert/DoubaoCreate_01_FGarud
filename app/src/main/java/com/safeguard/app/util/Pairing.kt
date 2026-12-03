@@ -5,8 +5,8 @@ import com.safeguard.app.SafeguardService
 import com.safeguard.app.StatusHub
 
 /**
- * 配对状态的唯一入口。
- * 配配对 / 解绑都必须同步影响「守护服务 + MQTT 连接 + 界面状态」，
+ * 配对状态的统一入口。
+ * 配对 / 解绑都必须同步影响「守护服务 + MQTT 连接 + 界面状态」，
  * 否则会出现「已解绑但对方仍能收到状态」这类不一致。
  */
 object Pairing {

@@ -41,7 +41,7 @@ class EventsStoreTest {
 
     @Test
     fun capAt200Entries() {
-        repeat(250) { EventsStore.add(ctx, "kind", "t|") }
+        repeat(250) { EventsStore.add(ctx, "kind", "t$it", "d") }
         assertEquals(200, EventsStore.load(ctx).size)
     }
 

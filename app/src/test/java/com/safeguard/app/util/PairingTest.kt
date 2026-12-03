@@ -15,8 +15,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * 模块测试：配对状态唯一入口（本轮新增）
- * 配对/解绑必须同时更新配对码、服务开关与界面状态，否则会出现\"解绑后仍被同步\"。
+ * 模块测试：配对状态统一入口（本轮新增）
+ * 配对/解绑必须同时更新配对码、服务开关与界面状态，否则会出现"解绑后仍被同步"。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
