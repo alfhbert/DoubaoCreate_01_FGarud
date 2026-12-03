@@ -46,15 +46,18 @@ class MqttManager {
     fun currentBroker(): String = brokerList[brokerIdx]
 
     fun connect(code: String, deviceId: String) {
+        val changed = code != this.code || deviceId != this.deviceId
         this.code = code
         this.deviceId = deviceId
         shouldRun = true
+        // 重新配对 / 首次配对：必须丢弃旧连接，否则会一直停留在旧话题上
+        if (changed) {
+            teardownClient()
+        }
         handler.post { doConnect() }
     }
 
-    fun disconnect() {
-        shouldRun = false
-        handler.removeCallbacksAndMessages(null)
+    private fun teardownClient() {
         connected = false
         connecting = false
         try {
@@ -68,11 +71,17 @@ class MqttManager {
         client = null
     }
 
+    fun disconnect() {
+        shouldRun = false
+        handler.removeCallbacksAndMessages(null)
+        teardownClient()
+    }
+
     fun publish(s: DeviceStatus) {
         lastSent = s
         if (!connected || code.isBlank()) return
         try {
-            val topic = "safeguard/$code/dev/$deviceId"
+            val topic = "safeguard/t/${PayloadCodec.topicId(code)}/dev/$deviceId"
             val payload = PayloadCodec.encrypt(PayloadCodec.toJson(s), code)
             client?.publish(topic, payload.toByteArray(Charsets.UTF_8), 1, false)
         } catch (_: Exception) {
@@ -136,7 +145,7 @@ class MqttManager {
     private fun subscribe() {
         if (code.isBlank()) return
         try {
-            client?.subscribe("safeguard/$code/dev/+", 1)
+            client?.subscribe("safeguard/t/${PayloadCodec.topicId(code)}/dev/+", 1)
         } catch (_: Exception) {
         }
     }

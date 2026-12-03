@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.safeguard.app.R
@@ -38,6 +39,14 @@ class MapFragment : Fragment() {
             follow = !follow
             binding.btnFollow.setText(if (follow) R.string.map_follow else R.string.map_unfollow)
             if (follow) centerOnRemote()
+        }
+        binding.btnMyLocation.setOnClickListener {
+            val my = StatusHub.myStatus
+            if (my?.hasLocation == true) {
+                binding.map.controller.animateTo(GeoPoint(my.lat, my.lng), 16.0, 500L)
+            } else {
+                Toast.makeText(requireContext(), R.string.toast_no_loc, Toast.LENGTH_SHORT).show()
+            }
         }
         refreshMarkers()
     }
@@ -94,8 +103,15 @@ class MapFragment : Fragment() {
             remoteMarker?.position = GeoPoint(remote.lat, remote.lng)
             remoteMarker?.title = remote.deviceName
             remoteMarker?.infoWindow = null
+            val dist = if (my?.hasLocation == true) {
+                " · " + LocationUtils.formatDistance(
+                    LocationUtils.distanceMeters(my.lat, my.lng, remote.lat, remote.lng)
+                )
+            } else {
+                ""
+            }
             binding.textMapStatus.text =
-                "${remote.deviceName} · ${LocationUtils.formatTime(remote.ts)}"
+                "${remote.deviceName} · ${LocationUtils.formatTime(remote.ts)}$dist"
             if (follow) centerOnRemote()
         } else {
             remoteMarker?.let { map.overlays.remove(it) }
