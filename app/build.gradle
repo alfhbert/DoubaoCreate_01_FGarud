@@ -19,8 +19,8 @@ android {
         applicationId "com.safeguard.app"
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0.0"
+        versionCode 2
+        versionName "1.1.0"
     }
 
     signingConfigs {
@@ -56,6 +56,11 @@ android {
         unitTests {
             includeAndroidResources = true
             returnDefaultValues = true
+            all {
+                // Robolectric 需要真实 inflate 布局与解析资源表，默认 512m 堆会 OOM
+                maxHeapSize = "2048m"
+                jvmArgs '-XX:MaxMetaspaceSize=512m'
+            }
         }
     }
 }

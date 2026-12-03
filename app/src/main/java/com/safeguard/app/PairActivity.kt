@@ -1,10 +1,12 @@
 package com.safeguard.app
 
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.safeguard.app.databinding.ActivityPairBinding
+import com.safeguard.app.util.Pairing
 import com.safeguard.app.util.Prefs
 import java.security.SecureRandom
 import java.util.Locale
@@ -18,6 +20,8 @@ class PairActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityPairBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.title = getString(R.string.pair_title)
 
@@ -37,9 +41,7 @@ class PairActivity : AppCompatActivity() {
         binding.btnStartPair.setOnClickListener {
             val code = generatedCode
             if (code.isNullOrBlank()) return@setOnClickListener
-            Prefs.pairCode = code
-            StatusHub.remoteStatus = null
-            SafeguardService.start(this)
+            Pairing.pair(this, code)
             finish()
         }
 
@@ -49,19 +51,23 @@ class PairActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.pair_code_bad, Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
-            Prefs.pairCode = code
-            StatusHub.remoteStatus = null
-            SafeguardService.start(this)
+            Pairing.pair(this, code)
             finish()
         }
 
         binding.btnUnpairPair.setOnClickListener {
-            Prefs.pairCode = ""
-            StatusHub.remoteStatus = null
-            SafeguardService.stop(this)
+            Pairing.unpair(this)
             Toast.makeText(this, R.string.pair_unpaired_hint, Toast.LENGTH_SHORT).show()
             finish()
         }
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == android.R.id.home) {
+            finish()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onSupportNavigateUp(): Boolean {
