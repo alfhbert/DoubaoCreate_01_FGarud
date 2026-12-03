@@ -14,28 +14,42 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:padding="@dimen/space_12">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFollow"
+            style="@style/Widget.SafetyGuard.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/map_follow"
-            app:cornerRadius="20dp" />
+            android:elevation="2dp"
+            android:text="@string/map_follow" />
 
         <TextView
             android:id="@+id/textMapStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/space_8"
             android:layout_weight="1"
             android:background="@drawable/bg_card"
+            android:elevation="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:padding="8dp"
+            android:padding="@dimen/space_10"
             android:text="@string/remote_unknown"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_small" />
     </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/btnMyLocation"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="@dimen/space_16"
+        android:contentDescription="@string/map_my_location"
+        app:backgroundTint="@color/card"
+        app:elevation="3dp"
+        app:srcCompat="@drawable/ic_my_location"
+        app:tint="@color/primary" />
 </FrameLayout>

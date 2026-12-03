@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 品牌与主色 -->
     <color name="primary">#0B57D0</color>
-    <color name="primary_dark">#0842A0</color>
+    <color name="primary_dark">#083F9C</color>
+    <color name="primary_container">#E4ECFB</color>
+    <color name="on_primary_container">#08327A</color>
+
+    <!-- 语义色：正常 / 提醒 / 危险 -->
     <color name="green">#0D9E6B</color>
-    <color name="green_dark">#087A52</color>
+    <color name="green_dark">#08714C</color>
+    <color name="green_container">#DCF3E9</color>
+    <color name="amber">#B26A00</color>
+    <color name="amber_light">#E8A723</color>
+    <color name="amber_container">#FDF0DC</color>
     <color name="red">#D93025</color>
     <color name="red_dark">#B3261E</color>
-    <color name="amber">#E8A723</color>
-    <color name="bg">#F2F4F7</color>
+    <color name="red_container">#FBE3E1</color>
+
+    <!-- 中性色 -->
+    <color name="bg">#F1F3F6</color>
     <color name="card">#FFFFFF</color>
-    <color name="text_primary">#1F2328</color>
-    <color name="text_secondary">#6B7280</color>
+    <color name="outline">#E2E6EC</color>
+    <color name="outline_strong">#CBD2DC</color>
+    <color name="track">#E8EBF0</color>
+    <color name="text_primary">#16181D</color>
+    <color name="text_secondary">#5A6472</color>
+    <color name="text_tertiary">#8B95A3</color>
+    <color name="scrim_white">#F2FFFFFF</color>
+
     <color name="ic_launcher_bg">#0B57D0</color>
 </resources>

@@ -1,11 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="text_xl">46sp</dimen>
-    <dimen name="text_big">34sp</dimen>
-    <dimen name="text_title">22sp</dimen>
-    <dimen name="text_body">16sp</dimen>
-    <dimen name="text_small">13sp</dimen>
+    <!-- 间距阶梅（4 的倍数） -->
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+
+    <!-- 圆角阶梯 -->
+    <dimen name="radius_sm">10dp</dimen>
+    <dimen name="radius_md">16dp</dimen>
+    <dimen name="radius_lg">20dp</dimen>
+    <dimen name="radius_pill">100dp</dimen>
+
+    <!-- 兼容旧名 -->
     <dimen name="page_padding">16dp</dimen>
     <dimen name="card_padding">20dp</dimen>
     <dimen name="card_radius">16dp</dimen>
+
+    <!-- 字号阶梯 -->
+    <dimen name="text_caption">12sp</dimen>
+    <dimen name="text_small">13sp</dimen>
+    <dimen name="text_body">16sp</dimen>
+    <dimen name="text_body_lg">17sp</dimen>
+    <dimen name="text_subtitle">18sp</dimen>
+    <dimen name="text_title">22sp</dimen>
+    <dimen name="text_metric">34sp</dimen>
+    <dimen name="text_huge">40sp</dimen>
+    <dimen name="text_big">34sp</dimen>
+    <dimen name="text_xl">46sp</dimen>
+    <dimen name="text_display">52sp</dimen>
+
+    <!-- 组件尺寸 -->
+    <dimen name="battery_bar_height">10dp</dimen>
+    <dimen name="sos_height">84dp</dimen>
+    <dimen name="icon_sm">18dp</dimen>
+    <dimen name="icon_md">24dp</dimen>
+    <dimen name="icon_lg">30dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="event_bar_width">4dp</dimen>
 </resources>

@@ -41,7 +41,7 @@ class EventsStoreTest {
 
     @Test
     fun capAt200Entries() {
-        repeat(250) { EventsStore.add(ctx, "kind", "t$it", "d") }
+        repeat(250) { EventsStore.add(ctx, "kind", "t|") }
         assertEquals(200, EventsStore.load(ctx).size)
     }
 
@@ -53,7 +53,7 @@ class EventsStoreTest {
     @Test
     fun corruptedJson_fallsBackToEmpty() {
         ctx.getSharedPreferences("safeguard", Context.MODE_PRIVATE)
-            .edit().putString("events_v1", "not-json{{").apply()
+            .edit().putString("events_v1", "not-json{{{").apply()
         assertTrue(EventsStore.load(ctx).isEmpty())
     }
 }
