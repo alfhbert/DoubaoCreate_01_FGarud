@@ -1,15 +1,19 @@
 package com.safeguard.app.ui
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.safeguard.app.R
 import com.safeguard.app.databinding.FragmentEventsBinding
+import com.safeguard.app.util.EventStyles
 import com.safeguard.app.util.EventsStore
 import com.safeguard.app.util.LocationUtils
 
@@ -51,7 +55,10 @@ class EventsFragment : Fragment() {
     private fun reload() {
         val list = EventsStore.load(requireContext())
         adapter.submit(list)
-        binding.textEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+        val empty = list.isEmpty()
+        binding.textEmpty.visibility = if (empty) View.VISIBLE else View.GONE
+        binding.btnClearEvents.visibility = if (empty) View.GONE else View.VISIBLE
+        binding.textEventCount.text = if (empty) "" else getString(R.string.events_count, list.size)
     }
 
     private class EventAdapter : RecyclerView.Adapter<EventAdapter.VH>() {
@@ -74,12 +81,21 @@ class EventsFragment : Fragment() {
 
         override fun onBindViewHolder(holder: VH, position: Int) {
             val ev = items[position]
+            val ctx = holder.itemView.context
+            val color = ContextCompat.getColor(ctx, EventStyles.colorRes(ev.kind))
+
+            holder.bar.setBackgroundColor(color)
+            holder.icon.setImageResource(EventStyles.iconRes(ev.kind))
+            holder.icon.imageTintList = ColorStateList.valueOf(color)
             holder.title.text = ev.title
             holder.time.text = LocationUtils.formatTime(ev.ts)
-            holder.detail.text = ev.detail
+            holder.detail.text = ev.detail.ifBlank { ctx.getString(EventStyles.labelRes(ev.kind)) }
+            holder.detail.visibility = if (holder.detail.text.isBlank()) View.GONE else View.VISIBLE
         }
 
         class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val bar: View = v.findViewById(R.id.viewEventBar)
+            val icon: ImageView = v.findViewById(R.id.imgEventIcon)
             val title: TextView = v.findViewById(R.id.textEventTitle)
             val time: TextView = v.findViewById(R.id.textEventTime)
             val detail: TextView = v.findViewById(R.id.textEventDetail)

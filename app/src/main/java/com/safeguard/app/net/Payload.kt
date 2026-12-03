@@ -29,7 +29,30 @@ data class DeviceStatus(
 object PayloadCodec {
     private val gson = Gson()
 
+    // 密钥派生要做 10,000 轮 SHA-256，每次状态发布都重算是明显的耗电点。
+    // 按守护码缓存，配对码不变时只算一次。
+    @Volatile
+    private var cachedCode: String? = null
+    @Volatile
+    private var cachedKey: SecretKeySpec? = null
+
     fun toJson(s: DeviceStatus): String = gson.toJson(s)
+
+    /**
+     * 话题标识：由守护码单向散列得到，避免在公共 broker 上明文暴露 6 位配对码。
+     * 同一守护码在任何设备上得到相同结果。
+     */
+    fun topicId(code: String): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        val d = md.digest("safeguard:topic:v1:$code".toByteArray(Charsets.UTF_8))
+        val sb = StringBuilder(16)
+        for (i in 0 until 8) {
+            val v = d[i].toInt() and 0xFF
+            if (v < 16) sb.append('0')
+            sb.append(Integer.toHexString(v))
+        }
+        return sb.toString()
+    }
 
     fun encrypt(plain: String, code: String): String {
         val key = deriveKey(code)
@@ -59,6 +82,18 @@ object PayloadCodec {
     }
 
     private fun deriveKey(code: String): SecretKeySpec {
+        if (cachedCode == code) {
+            cachedKey?.let { return it }
+        }
+        val key = computeKey(code)
+        synchronized(this) {
+            cachedCode = code
+            cachedKey = key
+        }
+        return key
+    }
+
+    private fun computeKey(code: String): SecretKeySpec {
         val md = MessageDigest.getInstance("SHA-256")
         var bytes = md.digest("safeguard:v1:$code".toByteArray(Charsets.UTF_8))
         // 迭代散列（10,000 轮），提高暴力猜测 6 位守护码的成本
