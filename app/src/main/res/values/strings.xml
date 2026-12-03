@@ -1,128 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-
-    <!-- 应用 -->
+<resources>
     <string name="app_name">安全守护</string>
 
     <!-- 底部导航 -->
-    <string name="nav_home">首页</string>
-    <string name="nav_map">位置</string>
-    <string name="nav_events">提醒</string>
-    <string name="nav_settings">设置</string>
+    <string name="tab_home">守护</string>
+    <string name="tab_map">地图</string>
+    <string name="tab_events">事件</string>
+    <string name="tab_settings">设置</string>
 
-    <!-- 首页：服务状态 -->
-    <string name="service_state">守护未开启</string>
-    <string name="service_state_local">本机状态更新中</string>
-    <string name="service_state_running">守护中 · 已连上家人</string>
-    <string name="service_state_running_desc">正在与对方同步状态</string>
-    <string name="service_state_waiting">等待连接…</string>
-    <string name="action_stop_guard">停止守护</string>
-
-    <!-- 首页：权限 -->
-    <string name="perm_title">权限不完整</string>
-    <string name="perm_action">去授予</string>
-    <string name="perm_name_location">定位</string>
-    <string name="perm_name_call">通话状态</string>
-    <string name="perm_name_contacts">通讯录</string>
-    <string name="perm_name_notification">通知</string>
-    <string name="perm_name_sms">短信</string>
-
-    <!-- 首页：配对 -->
+    <!-- 首页 -->
     <string name="action_pair">守护配对</string>
-    <string name="pair_state_none">未配对</string>
-    <string name="pair_state_none_desc">与家人手机配对后即可互看状态</string>
-    <string name="pair_state_ok">已配对</string>
-    <string name="pair_state_ok_desc">双方状态实时同步</string>
+    <string name="action_antifraud">防骗课堂</string>
+    <string name="service_state">守护服务运行中</string>
+    <string name="service_state_stopped">守护服务已停止</string>
+    <string name="service_state_connecting">守护服务运行中（连接中…）</string>
+    <string name="service_state_unpaired">未配对，请先完成守护配对</string>
+    <string name="service_state_running">正在守护「%1$s」</string>
+    <string name="service_state_broker">已连接 · %1$s</string>
+    <string name="service_state_local">仅本机运行中（未连接服务器）</string>
+    <string name="pair_state_none">尚未配对</string>
+    <string name="pair_state_ok">已配对 · 守护码 %1$s</string>
+    <string name="pair_state_none_desc">配对后才能看到家人的电量和位置，也才能收到对方的求助。</string>
     <string name="btn_pair_go">去配对</string>
+    <string name="btn_pair_manage">查看 / 重新配对</string>
     <string name="btn_unpair">解除配对</string>
-    <string name="unpair_confirm_title">解除配对？</string>
-    <string name="unpair_confirm_msg">解除后双方将不再是守护关系，但各自的本地记录不会被删除。</string>
-    <string name="unpair_done">已解除配对</string>
-
-    <!-- 首页：设备卡片 -->
+    <string name="card_mine">我的设备</string>
+    <string name="card_remote">对方设备</string>
     <string name="home_section_devices">设备状态</string>
-    <string name="card_mine">我的手机</string>
-    <string name="card_remote">对方的手机</string>
-    <string name="battery_unknown">—</string>
-    <string name="charging_unknown">充电状态未知</string>
-    <string name="call_unknown">通话状态未知</string>
-    <string name="loc_none">位置未知</string>
-    <string name="remote_unknown">尚未收到对方数据</string>
-    <string name="remote_offline_short">离线</string>
-    <string name="remote_online_short">在线</string>
-
-    <!-- 首页：SOS -->
-    <string name="btn_sos">紧急求助 SOS</string>
-    <string name="sos_hint">长按下方按钮向家人发起求助</string>
-    <string name="sos_confirm_title">确认发起求助？</string>
-    <string name="sos_confirm_msg">对方会立即收到紧急提醒，并可以看到你的位置。</string>
-    <string name="sos_confirm_ok">立即求助</string>
-    <string name="sos_cancel">取消</string>
-    <string name="sos_sent">已向家人发出求助</string>
-    <string name="sos_need_pair">请先与家人手机完成配对</string>
-
-    <!-- 首页：快捷入口 -->
     <string name="home_section_actions">快捷功能</string>
-    <string name="btn_map">位置地图</string>
-    <string name="btn_events">提醒记录</string>
-    <string name="btn_antifraud">防诈骗</string>
-    <string name="action_card_map_desc">实时位置</string>
-    <string name="action_card_events_desc">历史提醒</string>
-    <string name="action_card_antifraud_desc">可疑号码</string>
+    <string name="battery_unknown">电量未知</string>
+    <string name="battery_value">电量 %1$d%%</string>
+    <string name="battery_percent">%1$d%%</string>
+    <string name="charging_yes">充电中</string>
+    <string name="charging_no">未充电</string>
+    <string name="charging_unknown">充电状态未知</string>
+    <string name="call_idle">通话：空闲</string>
+    <string name="call_ringing">通话：来电响铃</string>
+    <string name="call_offhook">通话：通话中</string>
+    <string name="call_unknown">通话：未知</string>
+    <string name="loc_none">位置：尚未获取到定位</string>
+    <string name="loc_value">位置：纬度 %1$.4f，经度 %2$.4f（精度约 %3$d 米）</string>
+    <string name="loc_short">定位精度约 %1$d 米</string>
+    <string name="remote_offline">对方离线（最后更新 %1$s）</string>
+    <string name="remote_distance">距我约 %1$s</string>
+    <string name="remote_unknown">对方设备在线状态获取中…</string>
+    <string name="remote_updated">更新于 %1$s</string>
+    <string name="remote_online">在线</string>
+    <string name="remote_offline_short">离线</string>
+    <string name="scam_badge">可疑号码提醒：%1$s</string>
+    <string name="btn_sos">SOS 紧急求助</string>
+    <string name="sos_hint">遇到危险时按这里，对方手机会立即收到求助和你的位置</string>
+    <string name="sos_confirm_title">确认发送 SOS 求助？</string>
+    <string name="sos_confirm_msg">将立即通知对方，并附带你当前的位置。仅在紧急情况下使用。</string>
+    <string name="sos_send">立即发送</string>
+    <string name="sos_unpaired">还未配对，无法发送求助。请先完成守护配对。</string>
+    <string name="btn_map">查看地图</string>
+    <string name="btn_events">事件记录</string>
+    <string name="btn_antifraud">防骗课堂</string>
+    <string name="action_card_map_desc">看对方在哪</string>
+    <string name="action_card_events_desc">查看提醒记录</string>
+    <string name="action_card_antifraud_desc">学会识别骗局</string>
 
-    <!-- 通用 -->
-    <string name="cancel">取消</string>
-    <string name="ok">确定</string>
-    <string name="save">保存</string>
-    <string name="btn_save">保存</string>
-    <string name="btn_add">添加</string>
-    <string name="btn_copy">复制</string>
-    <string name="btn_refresh">刷新</string>
-    <string name="btn_delete">删除</string>
+    <!-- 权限 -->
+    <string name="perm_title">有权限未开启</string>
+    <string name="perm_desc">缺少：%1$s。未开启时相关功能会失效。</string>
+    <string name="perm_action">去开启</string>
+    <string name="perm_name_location">定位</string>
+    <string name="perm_name_background">后台定位</string>
+    <string name="perm_name_notification">通知</string>
+    <string name="perm_name_phone">通话状态</string>
+    <string name="perm_name_contacts">通讯录</string>
+    <string name="perm_all_granted">权限已全部开启</string>
 
-    <!-- 位置页 -->
-    <string name="map_title">位置地图</string>
-    <string name="map_my_location">我的位置</string>
-    <string name="map_remote_location">对方位置</string>
-    <string name="map_loading">定位中…</string>
-    <string name="map_no_location">暂无位置信息</string>
-    <string name="map_permission_needed">需要定位权限才能显示地图</string>
-    <string name="map_distance">相距 %1$s</string>
-    <string name="map_safe_zone_in">在安全区域内</string>
-    <string name="map_safe_zone_out">已离开安全区域</string>
+    <!-- 地图 -->
+    <string name="map_follow">跟随对方</string>
+    <string name="map_unfollow">取消跟随</string>
+    <string name="map_me">我的位置</string>
+    <string name="map_remote">对方位置</string>
+    <string name="map_my_location">回到我的位置</string>
 
-    <!-- 提醒页 -->
-    <string name="events_title">提醒记录</string>
-    <string name="events_empty">暂无提醒</string>
-    <string name="events_empty_desc">低电量、离开安全区域、可疑来电等提醒会出现在这里</string>
-    <string name="events_clear">清空</string>
-    <string name="events_clear_confirm">确定要清空全部提醒记录吗？</string>
-    <string name="event_kind_low_battery">电量低</string>
-    <string name="event_kind_sos">紧急求助</string>
-    <string name="event_kind_offline">离线</string>
-    <string name="event_kind_safe_zone">安全区域</string>
-    <string name="event_kind_scam">可疑来电</string>
-    <string name="event_kind_info">提示</string>
-
-    <!-- 设置页 -->
-    <string name="settings_title">设置</string>
+    <!-- 设置 -->
     <string name="set_group_device">设备</string>
     <string name="set_group_guard">守护与提醒</string>
     <string name="set_group_safety">安全</string>
     <string name="set_group_about">关于与显示</string>
     <string name="set_device_name">设备名称</string>
-    <string name="set_device_name_hint">例如：妈妈的手机</string>
+    <string name="set_device_name_hint">给这台手机起个名字（如：爸爸的手机）</string>
+    <string name="set_device_name_current">当前名称：%1$s</string>
+    <string name="btn_save">保存</string>
     <string name="set_service">守护服务</string>
-    <string name="set_service_desc">常驻后台运行，持续同步电量、位置与通话状态</string>
+    <string name="set_service_desc">开启后在后台持续共享电量、位置和通话状态</string>
     <string name="set_battery_threshold">低电量提醒阈值</string>
-    <string name="set_safe_zone">安全区域</string>
-    <string name="set_safe_zone_desc">离开设定范围时向家人发送提醒</string>
-    <string name="set_safe_zone_off">当前未启用安全区域</string>
-    <string name="set_safe_zone_on">已启用 · 范围 %1$d 米</string>
+    <string name="set_battery_threshold_value">对方电量低于 %1$d%% 时提醒我</string>
+    <string name="set_safe_zone">安全区域提醒</string>
+    <string name="set_safe_zone_desc">对方离开设定区域时提醒我</string>
     <string name="btn_set_here">以当前位置为中心</string>
-    <string name="set_blacklist">可疑号码黑名单</string>
-    <string name="set_blacklist_hint">这些号码来电时会额外提示风险</string>
-    <string name="set_blacklist_input_hint">输入号码，如 95533</string>
+    <string name="set_safe_zone_radius">安全区域半径</string>
+    <string name="set_safe_zone_radius_value">半径 %1$d 米</string>
+    <string name="set_safe_zone_none">尚未设置安全中心位置</string>
+    <string name="set_safe_zone_center">安全中心 %1$.4f, %2$.4f · 半径 %3$d 米</string>
+    <string name="set_blacklist">陌生号码黑名单</string>
+    <string name="set_blacklist_hint">输入号码后添加，来电/去电命中即告警</string>
+    <string name="set_blacklist_input_hint">输入要拦截的号码</string>
+    <string name="btn_add">添加</string>
     <string name="set_large_font">超大字体模式</string>
     <string name="set_large_font_desc">为老年用户加大界面字号</string>
     <string name="set_large_font_on">已开启 · 界面文字放大</string>
@@ -131,3 +111,70 @@
     <string name="about_version">版本 1.1.0 · 供家人之间相互守护使用</string>
     <string name="about_disclaimer">本应用通过公共 MQTT 代理进行加密同步，供演示与家人试用；号码识别为启发式规则，不能替代官方反诈中心。</string>
     <string name="about_repo">开源地址：github.com/alfhbert/DoubaoCreate_01_FGarud</string>
+
+    <!-- 配对 -->
+    <string name="pair_title">守护配对</string>
+    <string name="pair_desc">两台手机输入同一个 6 位守护码即可相互守护。电量、位置、通话状态将实时同步给对方。</string>
+    <string name="pair_section_create">我的守护码</string>
+    <string name="pair_section_join">加入对方的守护</string>
+    <string name="pair_code_placeholder">------</string>
+    <string name="btn_create_code">生成守护码</string>
+    <string name="btn_start_pair">使用此码，开始守护</string>
+    <string name="pair_or">或</string>
+    <string name="pair_input_hint">输入对方的 6 位守护码</string>
+    <string name="btn_join_pair">加入守护</string>
+    <string name="pair_code_bad">请输入 6 位数字守护码</string>
+    <string name="pair_created_hint">请把下方守护码告诉对方手机，并在对方手机上选择「加入守护」输入该码</string>
+    <string name="pair_unpaired_hint">两台手机需同时在线才能看到彼此状态</string>
+    <string name="pair_current_hint">当前守护码：%1$s · 两台手机需同时在线才能看到彼此状态</string>
+    <string name="pair_step1">第一步：生成一个 6 位守护码</string>
+    <string name="pair_step2">第二步：点「开始守护」，或让对方输入此码</string>
+    <string name="pair_security_note">守护码用于加密双方通信，请只告诉家人，不要发到群里或公开平台。</string>
+    <string name="pair_unpair_confirm_title">解除守护配对？</string>
+    <string name="pair_unpair_confirm_msg">解除后双方将看不到彼此的电量和位置，需要重新配对才能恢复。</string>
+
+    <!-- 防骗课堂 -->
+    <string name="af_title">防骗课堂</string>
+    <string name="af_sec1_title">常见骗术，请牢记</string>
+    <string name="af_sec1_body">① 冒充公检法/银行客服，称你涉嫌犯罪要求转账；② 冒充平台客服退款理赔，引导你操作转账；③ 高收益理财、刷单返利；④ 保健品/医疗器械上门推销；⑤ 中奖、退税、补贴；⑥ 假熟人借钱、冒充子女出事要钱。</string>
+    <string name="af_sec2_title">防骗三不原则</string>
+    <string name="af_sec2_body">不听：陌生电话不谈钱；不信：自称官方要先挂断自行回拨核实；不转账：任何要求转账、提供验证码、共享屏幕的都是诈骗。拿不准先跟家人商量。</string>
+    <string name="af_sec3_title">本应用如何帮您</string>
+    <string name="af_sec3_body">可疑来电自动提醒（境外、400/800、95 号段等）；一键 SOS 求助并附带位置；电量低、离开安全区域、陌生来电都会通知守护的另一方。</string>
+    <string name="af_footer">遇到可疑情况，可拨打 96110 全国反诈专线咨询。</string>
+
+    <!-- 事件 -->
+    <string name="events_title">提醒记录</string>
+    <string name="events_count">共 %1$d 条</string>
+    <string name="events_empty">还没有事件记录</string>
+    <string name="events_empty_desc">收到电量、区域、可疑来电提醒时会记录在这里</string>
+    <string name="btn_clear_events">清空记录</string>
+    <string name="btn_remove">移除</string>
+    <string name="event_kind_sos">紧急求助</string>
+    <string name="event_kind_scam">可疑来电</string>
+    <string name="event_kind_battery">电量提醒</string>
+    <string name="event_kind_geofence">区域提醒</string>
+    <string name="event_kind_other">其他</string>
+
+    <!-- 设置补充 -->
+    <string name="set_safe_zone_off">安全区域提醒已关闭</string>
+    <string name="set_blacklist_empty">暂无黑名单号码</string>
+
+    <!-- 通用提示 -->
+    <string name="toast_saved">已保存</string>
+    <string name="toast_zone_set">已设置安全中心</string>
+    <string name="toast_no_loc">暂未获取到定位，请稍后重试</string>
+    <string name="toast_name_empty">名称不能为空</string>
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+    <string name="unpair_confirm_title">解除守护配对？</string>
+    <string name="unpair_confirm_msg">解除后双方将看不到彼此的电量和位置，需要重新配对才能恢复。</string>
+    <string name="unpair_confirm_ok">解除配对</string>
+
+    <!-- 补充文案 -->
+    <string name="action_stop_service">停止守护</string>
+    <string name="service_local_hint">配对后开始同步给家人</string>
+    <string name="service_connecting_short">正在连接服务器…</string>
+    <string name="pair_desc_short">两台手机已同步电量与位置</string>
+    <string name="sos_sent">求助已发送</string>
+</resources>
