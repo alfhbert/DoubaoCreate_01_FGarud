@@ -137,7 +137,7 @@ app/src/main/java/com/safeguard/app/
 
 - **仓库无 Gradle Wrapper**：`gradlew` / `gradle-wrapper.jar` 是二进制，当前推送通道只能传文本，所以没入库。用 Android Studio 打开工程，或本机装 Gradle 8.7 直接跑 `gradle`。README「发布签名说明」里那句 `./gradlew assembleRelease` 应理解为「已自行生成 wrapper 时」。
 - **无深色模式**：v1.1.0 只做亮色一体化主题。
-- **CI 未验证**：`.github/workflows/android.yml` 存在，但 v1.1.0 之后没有确认过 Actions 是否跑绿。
+- **CI**：`.github/workflows/android.yml` 在 GitHub Actions 上已跑通（JDK 17 + 预装 Android SDK + Gradle 8.7，执行 `testDebugUnitTest` 与 `assembleDebug`）。**注意**：不要再用 `android-actions/setup-android@v3`，它在 Node 24 运行时下会失败（历史 40 次运行全红就是它导致的），现改为直接用 `ubuntu-latest` 预装的 `$ANDROID_HOME` 并显式安装 `platforms;android-34`、`build-tools;34.0.0`。
 - **未上架 Release**：APK 未挂 GitHub Releases，README 留了口子。
 - **安卓模拟器跑不起来**：构建机无 `/dev/kvm`，QEMU 纯软件模拟无法 boot，已放弃在本机做模拟器实测。
 - **MQTT 走公共 broker**：适合家人试用与演示，不适合生产；topic 已用 SHA-256 前缀脱敏，payload 已加密，但 broker 本身是公共服务。
@@ -183,7 +183,7 @@ app/src/main/java/com/safeguard/app/
 
 ## 9. 提交历史（v1.1.0 推送）
 
-`8341b48` → `24e20af` → `d4a333e` → `8399ec6` → `2b2afbf` → `b2ac6c2` → `6b1378e` → `99c1415` → `d4d1ab3` → `5898774` (`HomeFragment`) → `89381ec` (`SafeguardService`) → `024f3d0` (`fragment_settings`) → `80b83f6` (`fragment_home`) → `00721e9` (`UiFlowTest`) → `2ce162f` → `18ff67c` (`strings.xml` 版本号修正)
+`8341b48` → `24e20af` → `d4a333e` → `8399ec6` → `2b2afbf` → `b2ac6c2` → `6b1378e` → `99c1415` → `d4d1ab3` → `5898774` (`HomeFragment`) → `89381ec` (`SafeguardService`) → `024f3d0` (`fragment_settings`) → `80b83f6` (`fragment_home`) → `00721e9` (`UiFlowTest`) → `2ce162f` → `18ff67c` (`strings.xml` 版本号修正) → `405cdea` (`HANDOFF.md`) → `697b43d` (CI 修复)
 
 ## 10. 如果本地被清空，恢复清单
 
